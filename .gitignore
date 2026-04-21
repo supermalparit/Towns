@@ -1,0 +1,9 @@
+.gradle/
+build/
+out/
+src/error.log
+
+# Local runtime assets recovered from an installed copy of the game.
+src/data/audio/
+src/data/fonts/
+src/data/graphics/

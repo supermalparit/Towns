@@ -1,0 +1,138 @@
+plugins {
+    id 'application'
+}
+
+group = 'towns'
+version = '0.1.0-mercs'
+
+def lwjglVersion = '2.9.1'
+def jnaVersion = '5.13.0'
+def lwjglArm64Version = '2.9.3-rc1-osx-arm64'
+def vorbisSpiVersion = '1.0.3.3'
+def jorbisVersion = '0.0.17.4'
+def tritonusShareVersion = '0.3.7.4'
+
+def osName = System.getProperty('os.name').toLowerCase(java.util.Locale.ROOT)
+def osArch = System.getProperty('os.arch').toLowerCase(java.util.Locale.ROOT)
+def lwjglNativeClassifier = osName.contains('mac')
+    ? 'natives-osx'
+    : (osName.contains('win') ? 'natives-windows' : 'natives-linux')
+def useArm64MacNatives = osName.contains('mac') && (osArch.contains('aarch64') || osArch.contains('arm64'))
+
+repositories {
+    mavenCentral()
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_11
+    targetCompatibility = JavaVersion.VERSION_11
+}
+
+sourceSets {
+    main {
+        java {
+            srcDirs = ['src']
+        }
+    }
+}
+
+configurations {
+    lwjglNatives
+}
+
+dependencies {
+    implementation "org.lwjgl.lwjgl:lwjgl:${lwjglVersion}"
+    implementation "net.java.dev.jna:jna:${jnaVersion}"
+    implementation "com.googlecode.soundlibs:vorbisspi:${vorbisSpiVersion}"
+    implementation "com.googlecode.soundlibs:jorbis:${jorbisVersion}"
+    implementation "com.googlecode.soundlibs:tritonus-share:${tritonusShareVersion}"
+
+    if (useArm64MacNatives) {
+        lwjglNatives "org.glavo.hmcl:lwjgl2-natives:${lwjglArm64Version}"
+    } else {
+        lwjglNatives "org.lwjgl.lwjgl:lwjgl-platform:${lwjglVersion}:${lwjglNativeClassifier}"
+    }
+}
+
+application {
+    mainClass = 'xaos.Towns'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'ISO-8859-1'
+}
+
+def nativesDir = layout.buildDirectory.dir('natives')
+
+tasks.register('extractLwjglNatives', Sync) {
+    from {
+        configurations.lwjglNatives.collect { zipTree(it) }
+    }
+    into nativesDir
+
+    doLast {
+        def nativeRoot = nativesDir.get().asFile
+        def lwjglJniLib = new File(nativeRoot, 'liblwjgl.jnilib')
+        def lwjglDylib = new File(nativeRoot, 'liblwjgl.dylib')
+        if (lwjglJniLib.exists() && !lwjglDylib.exists()) {
+            lwjglDylib.bytes = lwjglJniLib.bytes
+        }
+
+        def openal = new File(nativeRoot, 'openal.dylib')
+        def libopenal = new File(nativeRoot, 'libopenal.dylib')
+        if (openal.exists() && !libopenal.exists()) {
+            libopenal.bytes = openal.bytes
+        }
+    }
+}
+
+tasks.register('verifyRuntimeLayout') {
+    doLast {
+        def required = [
+            file('src/towns.ini'),
+            file('src/graphics.ini'),
+            file('src/audio.ini'),
+            file('src/data')
+        ]
+
+        def missing = required.findAll { !it.exists() }
+        if (!missing.isEmpty()) {
+            throw new GradleException(
+                "Missing required runtime files:\n" + missing.collect { " - ${it}" }.join('\n')
+            )
+        }
+
+        def graphicsDir = file('src/data/graphics')
+        if (!graphicsDir.exists()) {
+            throw new GradleException(
+                "Missing runtime asset directory ${graphicsDir}. " +
+                "This source release includes code and XML/INI data, but not the original graphics pack."
+            )
+        }
+
+        def audioDir = file('src/data/audio')
+        if (!audioDir.exists()) {
+            logger.lifecycle(
+                "Optional runtime asset directory missing: ${audioDir}. " +
+                "Audio is disabled by default in src/towns.ini."
+            )
+        }
+    }
+}
+
+tasks.named('run', JavaExec) {
+    dependsOn tasks.named('extractLwjglNatives'), tasks.named('verifyRuntimeLayout')
+    workingDir = file('src')
+
+    doFirst {
+        def nativePath = nativesDir.get().asFile.absolutePath
+        jvmArgs "-Djava.library.path=${nativePath}", "-Dorg.lwjgl.librarypath=${nativePath}"
+    }
+}
+
+tasks.register('verifyAudio', JavaExec) {
+    dependsOn tasks.named('classes'), tasks.named('verifyRuntimeLayout')
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'tools.VerifyAudio'
+    workingDir = rootDir
+}
