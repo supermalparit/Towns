@@ -19,7 +19,7 @@
         <maven.compiler.release>21</maven.compiler.release>
 
         <lwjgl.version>2.9.3</lwjgl.version>
-        <jna.version>5.14.0</jna.version>
+        <jna.version>5.17.0</jna.version>
 
         <!--
             LWJGL 2 platform classifiers are: natives-windows, natives-linux, natives-osx.
