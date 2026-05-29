@@ -109,7 +109,7 @@ public class UtilsServer {
                                         String sName = UtilsXML.getChildValue(nodeBurieds.getChildNodes(), "fileName"); //$NON-NLS-1$
                                         String sID = UtilsXML.getChildValue(nodeBurieds.getChildNodes(), "fileID"); //$NON-NLS-1$
                                         if (sName != null && sID != null && sName.trim().length() > 0 && sID.trim().length() > 0) {
-                                            // Miramos que no tenga car·cteres especiales
+                                            // Miramos que no tenga car√°cteres especiales
                                             if (!sName.contains("/") && !sName.contains("\\") && !sName.contains(";") && !sName.contains("&") && !sName.contains("#") && !sName.contains("..")) {
                                                 // Todo ok, aunque primero miramos que el fichero no exista en local
                                                 File fTest = new File(buryFolder + File.separator + sName);
@@ -166,7 +166,7 @@ public class UtilsServer {
             url = "http://" + url; //$NON-NLS-1$
         }
 
-        URL urlObject = new URL(url);
+        URL urlObject = java.net.URI.create(url).toURL();
         URLConnection uc = urlObject.openConnection();
 
         try {
@@ -198,7 +198,7 @@ public class UtilsServer {
         /*
          * Get a connection to the URL and start up a buffered reader.
          */
-        URL url = new URL(dlURL);
+        URL url = java.net.URI.create(dlURL).toURL();
         url.openConnection();
         InputStream reader = url.openStream();
 

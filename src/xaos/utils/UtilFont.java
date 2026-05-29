@@ -14,9 +14,14 @@ import xaos.main.Game;
 
 public final class UtilFont {
 
-    public static short MAX_WIDTH = 16; // Ancho, se calcula con la info de la fuente, 16 es lo mínimo
-    public static short MAX_HEIGHT = 16; // Altura, se calcula con la info de la fuente, 16 es lo mínimo
-//	public static short MAX_HEIGHT_NUMBERS = 8; // Altura, se calcula con la info de la fuente, 16 es lo mínimo
+    public static short MAX_WIDTH = 16; // Ancho, se calcula con la info de la fuente, 16 es lo mÃ­nimo
+    public static short MAX_HEIGHT = 16; // Altura, se calcula con la info de la fuente, 16 es lo mÃ­nimo
+//	public static short MAX_HEIGHT_NUMBERS = 8; // Altura, se calcula con la info de la fuente, 16 es lo mÃ­nimo
+
+    // Texture atlas dimensions (read from .fnt 'common scaleW=... scaleH=...').
+    // Default 256 keeps backward compatibility with the original 256x256 atlas.
+    private static float atlasWidth = 256f;
+    private static float atlasHeight = 256f;
 
     private static CharDef[] chars;
 
@@ -71,7 +76,9 @@ public final class UtilFont {
                 if (line == null) {
                     done = true;
                 } else {
-                    if (line.startsWith("chars c")) { //$NON-NLS-1$
+                    if (line.startsWith("common ")) { //$NON-NLS-1$
+                        parseCommon(line);
+                    } else if (line.startsWith("chars c")) { //$NON-NLS-1$
                         // ignore
                     } else if (line.startsWith("char")) { //$NON-NLS-1$
                         CharDef def = parseChar(line);
@@ -98,8 +105,8 @@ public final class UtilFont {
                 }
             }
 
-			// Hemos acabado, ahora recorro todos para restar pixels al yoffset (para tener lo mínimo yoffset=0)
-            // También seteamos el max_height aquí
+			// Hemos acabado, ahora recorro todos para restar pixels al yoffset (para tener lo mÃ­nimo yoffset=0)
+            // TambiÃ©n seteamos el max_height aquÃ­
             if (iMinOffset > 0) {
                 for (int i = 0; i < chars.length; i++) {
                     if (chars[i] != null) {
@@ -118,6 +125,27 @@ public final class UtilFont {
         } catch (Exception e) {
             Log.log(Log.LEVEL_ERROR, Messages.getString("UtilFont.0") + " " + e.toString(), "UtilFont"); //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$
             Game.exit();
+        }
+    }
+
+    /**
+     * Parse the 'common' header line of a BMFont .fnt file to extract the
+     * texture atlas dimensions (scaleW / scaleH). Falls back silently to the
+     * defaults (256x256) on any parse error so older fonts keep working.
+     */
+    private static void parseCommon(String line) {
+        try {
+            StringTokenizer t = new StringTokenizer(line, " =");
+            while (t.hasMoreTokens()) {
+                String tok = t.nextToken();
+                if ("scaleW".equals(tok) && t.hasMoreTokens()) {
+                    atlasWidth = Float.parseFloat(t.nextToken());
+                } else if ("scaleH".equals(tok) && t.hasMoreTokens()) {
+                    atlasHeight = Float.parseFloat(t.nextToken());
+                }
+            }
+        } catch (Exception ignored) {
+            // keep defaults
         }
     }
 
@@ -149,10 +177,10 @@ public final class UtilFont {
         tokens.nextToken(); // height
         def.height = Short.parseShort(tokens.nextToken()); // height value
 
-        def.xTex = def.x / 256f;
-        def.yTex = def.y / 256f;
-        def.widthTex = def.width / 256f;
-        def.heightTex = def.height / 256f;
+        def.xTex = def.x / atlasWidth;
+        def.yTex = def.y / atlasHeight;
+        def.widthTex = def.width / atlasWidth;
+        def.heightTex = def.height / atlasHeight;
         tokens.nextToken(); // x offset
         tokens.nextToken(); // x offset
         // def.xoffset = Short.parseShort(tokens.nextToken()); // xoffset value
@@ -232,7 +260,7 @@ public final class UtilFont {
             }
         }
 
-        // Si llega aquí es que el primer espacio ya no cabe, partimos a saco
+        // Si llega aquÃ­ es que el primer espacio ya no cabe, partimos a saco
         iIndex = sText.indexOf(' ');
         if (iIndex == -1) {
             iIndex = sText.length() - 1;

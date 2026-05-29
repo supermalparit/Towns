@@ -1,0 +1,31 @@
+# Build output
+target/
+build/
+out/
+*.class
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs / saves / user data
+*.log
+src/data/graphics/
+src/data/audio/
+src/data/savegames/
+src/data/screenshots/
+src/data/bury/
+
+# Manually-supplied third-party JAR (see SETUP.md)
+lib/
+
+# Tool font cache (downloaded TTFs for the Cyrillic font generator)
+tools/.fontcache/

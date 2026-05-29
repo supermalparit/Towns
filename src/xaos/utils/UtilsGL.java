@@ -110,11 +110,22 @@ public final class UtilsGL {
 			Display.setVSyncEnabled (true);
 			Display.setTitle ("Towns");
 
+			// Window icon is optional: if data/graphics/icon.png is missing, just skip it.
 			ImageData iconImage = loadImage ("icon.png");
-			Display.setIcon (new ByteBuffer [] { iconImage.getImagePixels () });
+			if (iconImage != null && iconImage.getImagePixels () != null) {
+				Display.setIcon (new ByteBuffer [] { iconImage.getImagePixels () });
+			} else {
+				Log.log (Log.LEVEL_DEBUG, "icon.png missing or unreadable; window will use the default icon.", "UtilsGL"); //$NON-NLS-1$ //$NON-NLS-2$
+			}
 			Display.create ();
 
-			setNativeCursor ();
+			// Cursor is optional: a missing cursor file should not abort startup.
+			try {
+				setNativeCursor ();
+			}
+			catch (Exception cursorEx) {
+				Log.log (Log.LEVEL_DEBUG, "Custom cursor unavailable (" + cursorEx.getMessage () + "); using system default.", "UtilsGL"); //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$
+			}
 		}
 		catch (Exception e) {
 			Log.log (Log.LEVEL_ERROR, e.toString (), "UtilsGL"); //$NON-NLS-1$
@@ -239,7 +250,7 @@ public final class UtilsGL {
 	// byte[] texturePixels = imageData.imagePixels;
 	// byte[] texturePixels2 = new byte[texturePixels.length];
 	//
-	// // Giramos los pixels pq sale al revés
+	// // Giramos los pixels pq sale al revï¿½s
 	// int iPixel1, iPixel2;
 	// for (int x = 0; x < 16; x++) {
 	// for (int y = 0; y < 16; y++) {
@@ -586,7 +597,7 @@ public final class UtilsGL {
 
 		ImageData imageData = null;
 		try {
-			// Primero miramos que no estén en alguna carpeta de mod
+			// Primero miramos que no estï¿½n en alguna carpeta de mod
 			File fUserFolder = new File (Game.getUserFolder ());
 			if (fUserFolder.exists () && fUserFolder.isDirectory ()) {
 				ArrayList<String> alMods = Game.getModsLoaded ();
@@ -976,7 +987,7 @@ public final class UtilsGL {
 
 
 	public static boolean[][] generateAlpha (boolean[][] alphaArray, int width, int height) {
-		// Si llega aquí es que es un tamaño personalizado
+		// Si llega aquï¿½ es que es un tamaï¿½o personalizado
 		boolean[][] alphaPersonal = new boolean [width] [height];
 		float relationW = (float) alphaArray.length / (float) width;
 		float relationH = (float) alphaArray[0].length / (float) height;
@@ -1049,7 +1060,7 @@ public final class UtilsGL {
 
 
 	/**
-	 * Cambia la textura Y añade brillo
+	 * Cambia la textura Y aï¿½ade brillo
 	 * 
 	 * @param iTexture
 	 * @return la textura seteada
@@ -1108,7 +1119,7 @@ public final class UtilsGL {
 
 
 	/**
-	 * Cambia la textura Y añade brillo
+	 * Cambia la textura Y aï¿½ade brillo
 	 * 
 	 * @param iTexture
 	 * @return la textura seteada
