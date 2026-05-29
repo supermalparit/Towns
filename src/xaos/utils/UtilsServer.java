@@ -16,6 +16,13 @@ import org.w3c.dom.NodeList;
 public class UtilsServer {
 
     public static String getServerName(String serverURL) {
+        // Online server check disabled: townsmods.net is unreachable and the TCP
+        // connect timeout (~20s) delayed game startup.
+        return null;
+    }
+
+    @SuppressWarnings("unused")
+    private static String getServerNameOnline(String serverURL) {
         String sXML;
 
         try {
@@ -62,6 +69,12 @@ public class UtilsServer {
     }
 
     public static String getBuriedTown(String serverURL, String buryFolder) {
+        // Online bury download disabled: townsmods.net is unreachable.
+        return null;
+    }
+
+    @SuppressWarnings("unused")
+    private static String getBuriedTownOnline(String serverURL, String buryFolder) {
         String sXML;
 
         try {
